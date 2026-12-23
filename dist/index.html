@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lauf-, Marathon-, Halbmarathon- und Duathlon-Termine in Berlin und Brandenburg für 2027 und 2028." />
+    <meta name="theme-color" content="#071b26" />
+    <title>PaceFinder für Caroline & Hafssa</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#events">Zu den Veranstaltungen</a>
+
+    <header class="site-header">
+      <div class="shell nav-wrap">
+        <a class="brand" href="#top" aria-label="PaceFinder Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 42 42" role="img"><path d="M7 29.5c5.8-1 8.7-5.1 11.6-10.7 2.8-5.3 6.2-8.2 11.2-7.9 2.1.1 4 .8 5.2 1.5-4.1.5-6.4 3.2-8.5 7.5-3.5 7-7.7 11.8-15.5 11.8-1.6 0-3-.2-4-.5v-1.7Z"/><circle cx="29.8" cy="8.5" r="3.5"/></svg>
+          </span>
+          <span>PaceFinder</span>
+        </a>
+        <nav class="header-links" aria-label="Hauptnavigation">
+          <a href="#featured">Highlights</a>
+          <a href="#events">Alle Events</a>
+          <button class="favorites-nav" id="favoritesNav" type="button" aria-pressed="false">
+            <span aria-hidden="true">♥</span> Favoriten <span class="favorite-count" id="favoriteCount">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-grid shell">
+          <div class="hero-copy">
+            <div class="personal-greeting" aria-label="Persönliche Begrüßung">
+              <p class="greeting-de"><span>Für Caroline</span>Herzlich willkommen, Caroline! Viel Freude beim Entdecken eurer nächsten Laufziele.</p>
+              <p class="greeting-ar" lang="ar" dir="rtl"><span>إلى حفصة</span>أهلاً وسهلاً يا حفصة! نتمنى لكِ متعة كبيرة في اكتشاف سباقاتكما القادمة.</p>
+            </div>
+            <p class="eyebrow">Berlin & Brandenburg · 2027–2028</p>
+            <h1>Dein nächstes Ziel beginnt hier.</h1>
+            <p class="hero-lead">Finde Straßenläufe, Halbmarathons, Marathons, Trails und Duathlons. Klar sortiert, direkt verlinkt und mit transparentem Terminstatus.</p>
+            <div class="hero-actions">
+              <a class="button primary" href="#events">Events entdecken</a>
+              <button class="button secondary" id="showConfirmed" type="button">Nur bestätigte Termine</button>
+            </div>
+            <dl class="hero-stats" aria-label="Kalenderübersicht">
+              <div><dt id="totalStat">0</dt><dd>Events</dd></div>
+              <div><dt id="halfStat">0</dt><dd>Halbmarathons</dd></div>
+              <div><dt id="duathlonStat">0</dt><dd>Duathlons</dd></div>
+            </dl>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="route-card">
+              <div class="route-topline"><span>SAISONROUTE</span><strong>2027</strong></div>
+              <svg class="route-map" viewBox="0 0 420 340">
+                <path class="route-shadow" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/>
+                <path class="route-line" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/>
+                <circle class="route-dot dot-one" cx="36" cy="279" r="7"/>
+                <circle class="route-dot dot-two" cx="157" cy="204" r="7"/>
+                <circle class="route-dot dot-three" cx="261" cy="128" r="7"/>
+                <circle class="route-dot dot-four" cx="386" cy="61" r="9"/>
+              </svg>
+              <div class="route-label label-one">JAN</div>
+              <div class="route-label label-two">APR</div>
+              <div class="route-label label-three">JUN</div>
+              <div class="route-label label-four">SEP</div>
+              <div class="route-goal"><span>SAISONHÖHEPUNKT</span><strong>Berlin-Marathon</strong><small>26. September 2027</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured shell" id="featured" aria-labelledby="featuredTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">Große Ziele</p><h2 id="featuredTitle">Highlights der Saison</h2></div>
+          <p>Die wichtigsten langen Distanzen auf einen Blick.</p>
+        </div>
+        <div class="featured-grid" id="featuredGrid"></div>
+      </section>
+
+      <section class="event-section" id="events" aria-labelledby="eventsTitle">
+        <div class="shell">
+          <div class="section-heading event-heading">
+            <div><p class="eyebrow">Kalender</p><h2 id="eventsTitle">Alle Veranstaltungen</h2></div>
+            <p id="resultSummary" aria-live="polite"></p>
+          </div>
+
+          <div class="filter-panel" aria-label="Veranstaltungen filtern">
+            <label class="search-field">
+              <span class="sr-only">Nach Veranstaltung oder Ort suchen</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <input id="searchInput" type="search" placeholder="Event oder Ort suchen" autocomplete="off" />
+            </label>
+
+            <div class="year-switch" role="group" aria-label="Jahr wählen">
+              <button class="year-button active" data-year="all" type="button">Alle</button>
+              <button class="year-button" data-year="2027" type="button">2027</button>
+              <button class="year-button" data-year="2028" type="button">2028</button>
+            </div>
+
+            <label class="select-field">
+              <span>Region</span>
+              <select id="regionFilter"><option value="all">Alle Regionen</option><option value="Berlin">Berlin</option><option value="Brandenburg">Brandenburg</option></select>
+            </label>
+            <label class="select-field">
+              <span>Disziplin</span>
+              <select id="typeFilter"><option value="all">Alle Disziplinen</option><option value="Lauf">Lauf</option><option value="Halbmarathon">Halbmarathon</option><option value="Marathon">Marathon / Ultra</option><option value="Trail">Trail / Cross</option><option value="Duathlon">Duathlon</option><option value="Hindernis">Hindernislauf</option></select>
+            </label>
+            <label class="select-field">
+              <span>Monat</span>
+              <select id="monthFilter"><option value="all">Alle Monate</option></select>
+            </label>
+            <label class="select-field">
+              <span>Status</span>
+              <select id="statusFilter"><option value="all">Alle Status</option><option value="confirmed">Bestätigt</option><option value="provisional">Vorläufig</option><option value="open">Termin offen</option></select>
+            </label>
+          </div>
+
+          <div class="toolbar">
+            <div class="active-filters" id="activeFilters" aria-label="Aktive Filter"></div>
+            <div class="toolbar-actions">
+              <label class="sort-control"><span>Sortieren</span><select id="sortSelect"><option value="date">Datum</option><option value="name">Name</option><option value="region">Region</option></select></label>
+              <div class="view-switch" role="group" aria-label="Darstellung">
+                <button class="view-button active" data-view="cards" type="button" title="Kartenansicht" aria-label="Kartenansicht"><span class="grid-icon" aria-hidden="true"></span></button>
+                <button class="view-button" data-view="list" type="button" title="Listenansicht" aria-label="Listenansicht"><span class="list-icon" aria-hidden="true"></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="event-grid" id="eventGrid"></div>
+          <div class="event-list-wrap" id="eventListWrap" hidden>
+            <table class="event-table">
+              <thead><tr><th>Datum</th><th>Veranstaltung</th><th>Ort</th><th>Disziplin</th><th>Status</th><th><span class="sr-only">Aktionen</span></th></tr></thead>
+              <tbody id="eventTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon" aria-hidden="true">⌕</div>
+            <h3>Keine passenden Events gefunden</h3>
+            <p>Verändere die Filter oder setze sie zurück.</p>
+            <button class="button primary" id="resetFilters" type="button">Filter zurücksetzen</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-strip">
+        <div class="shell info-grid">
+          <div><span class="info-number">01</span><h3>Status prüfen</h3><p>Vorläufige Termine vor Buchung immer auf der Veranstalterseite bestätigen.</p></div>
+          <div><span class="info-number">02</span><h3>Favoriten sammeln</h3><p>Deine Auswahl bleibt auf diesem Gerät gespeichert.</p></div>
+          <div><span class="info-number">03</span><h3>Direkt anmelden</h3><p>Jede Karte führt zur Event- oder Veranstalterseite.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M7 29.5c5.8-1 8.7-5.1 11.6-10.7 2.8-5.3 6.2-8.2 11.2-7.9 2.1.1 4 .8 5.2 1.5-4.1.5-6.4 3.2-8.5 7.5-3.5 7-7.7 11.8-15.5 11.8-1.6 0-3-.2-4-.5v-1.7Z"/><circle cx="29.8" cy="8.5" r="3.5"/></svg></span><span>PaceFinder</span></a><p>Laufkalender Berlin & Brandenburg</p></div>
+        <p class="footer-note">Stand: 23. Dezember 2026. Angaben ohne Gewähr. Maßgeblich sind die Informationen der Veranstalter.</p>
+      </div>
+    </footer>
+  </body>
+</html>
