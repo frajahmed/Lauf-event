@@ -145,7 +145,7 @@ function favoriteButton(event, className = "favorite-button") {
 }
 
 function cardTemplate(event) {
-  return `<article class="event-card">
+  return `<article class="event-card" data-id="${event.id}">
     <div class="card-top">${dateTile(event)}${favoriteButton(event)}</div>
     <h3>${escapeHtml(event.name)}</h3>
     <p class="event-location">${escapeHtml(event.city)} · ${escapeHtml(event.region)}</p>
@@ -160,6 +160,7 @@ function rowTemplate(event) {
 
 function render() {
   const list = filteredEvents();
+  const before = cardPositions();
   els.grid.innerHTML = list.map(cardTemplate).join("");
   els.tbody.innerHTML = list.map(rowTemplate).join("");
   els.summary.textContent = `${list.length} von ${events.length} Veranstaltungen`;
@@ -170,6 +171,7 @@ function render() {
   els.favCount.textContent = favorites.size;
   els.favNav.setAttribute("aria-pressed", String(state.favoritesOnly));
   renderChips();
+  animateCards(before);
 }
 
 function renderChips() {
@@ -207,13 +209,194 @@ function resetAll() {
 function toggleFavorite(id) {
   favorites.has(id) ? favorites.delete(id) : favorites.add(id);
   localStorage.setItem("pacefinder-favorites", JSON.stringify([...favorites]));
+  const inTable = document.activeElement?.classList.contains("mini-button");
   render();
+  // render() baut die Karten neu auf: Fokus zurückgeben und das Herz kurz aufspringen lassen
+  const button = (inTable ? els.tbody : els.grid).querySelector(`[data-favorite="${id}"]`);
+  if (button) { button.focus({preventScroll:true}); if (favorites.has(id)) button.classList.add("pop"); }
+  updateCountdown();
+  if (favorites.has(id)) cheerFavorite(events.find(event => event.id === id));
 }
 
 function renderFeatured() {
   const ids = ["ber-hm","ber-marathon","schloesser28"];
   const selected = ids.map(id => events.find(event => event.id === id));
-  document.querySelector("#featuredGrid").innerHTML = selected.map((event,index) => `<a class="feature-card" href="${event.url}" target="_blank" rel="noopener noreferrer"><span class="feature-ordinal">0${index+1} · ${event.region.toUpperCase()}</span><h3>${escapeHtml(event.name)}</h3><div class="feature-art"></div><div class="feature-meta"><span class="feature-date">${dateLabel(event)}</span><span class="feature-distance">${escapeHtml(event.distance.split("/").at(-1).trim())}</span></div></a>`).join("");
+  document.querySelector("#featuredGrid").innerHTML = selected.map((event,index) => `<a class="feature-card" data-reveal style="--delay:${index / 10}s" href="${event.url}" target="_blank" rel="noopener noreferrer"><span class="feature-ordinal">0${index+1} · ${event.region.toUpperCase()}</span><h3>${escapeHtml(event.name)}</h3><div class="feature-art"></div><div class="feature-meta"><span class="feature-date">${dateLabel(event)}</span><span class="feature-distance">${escapeHtml(event.distance.split("/").at(-1).trim())}</span></div></a>`).join("");
+}
+
+/* ---------- Persönliches für Caroline ---------- */
+
+const quotes = [
+  "Der schwerste Schritt ist der vor die Haustür. Den schaffst du, Caroline.",
+  {lang:"ar", text:"خطوة بخطوة يا حفصة، ستصلين إلى هدفكِ."},
+  "Du musst nicht schnell sein. Du musst nur losgehen.",
+  "Jeder Kilometer heute macht den Renntag leichter.",
+  "Langsam ist auch ein Tempo. Und es bringt dich ins Ziel.",
+  "Caroline, du bist stärker als die Stimme, die umdrehen will.",
+  "Ein ruhiger Lauf zählt genauso wie ein schneller.",
+  {lang:"ar", text:"أنتِ أقوى مما تظنين يا حفصة."},
+  "Atme. Lächle. Noch ein Kilometer.",
+  "Die Ziellinie weiß noch nicht, dass du kommst. Überrasch sie.",
+  "Pausen gehören zum Training. Aufgeben nicht.",
+  "Lauf für das Gefühl danach, Caroline."
+];
+
+const byId = id => document.getElementById(id);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const easeOut = "cubic-bezier(.2,.8,.2,1)";
+
+const revealObserver = !reducedMotion && "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      revealObserver.unobserve(entry.target);
+    }), {rootMargin:"0px 0px -6% 0px"})
+  : null;
+
+function revealOnScroll(element) {
+  if (!revealObserver) return;
+  element.classList.add("reveal");
+  revealObserver.observe(element);
+}
+
+function cardPositions() {
+  if (!revealObserver) return new Map();
+  return new Map([...els.grid.children]
+    .filter(card => !card.classList.contains("reveal") || card.classList.contains("in"))
+    .map(card => [card.dataset.id, card.getBoundingClientRect()]));
+}
+
+// Karten, die schon zu sehen waren, gleiten an ihren neuen Platz. Neue Karten blenden beim Scrollen ein.
+function animateCards(before) {
+  if (!revealObserver || els.grid.hidden) return;
+  const moves = [];
+  [...els.grid.children].forEach((card, index) => {
+    const old = before.get(card.dataset.id);
+    if (!old || !old.width) {
+      card.style.setProperty("--delay", `${index % 3 * .07}s`);
+      revealOnScroll(card);
+      return;
+    }
+    const now = card.getBoundingClientRect();
+    const near = rect => rect.bottom > -200 && rect.top < innerHeight + 200;
+    const x = old.left - now.left, y = old.top - now.top;
+    if ((x || y) && near(now) && near(old)) moves.push([card, x, y]);
+  });
+  moves.forEach(([card, x, y]) => card.animate([{transform:`translate(${x}px, ${y}px)`},{transform:"none"}], {duration:380,easing:easeOut}));
+}
+
+function greetCaroline() {
+  const hour = new Date().getHours();
+  byId("helloTime").textContent = hour >= 5 && hour < 11 ? "Guten Morgen," : hour >= 11 && hour < 18 ? "Guten Tag," : hour >= 18 && hour < 23 ? "Guten Abend," : "Hallo,";
+  if (localStorage.getItem("pacefinder-visited")) byId("helloVisit").textContent = "Schön, dass du wieder da bist.";
+  localStorage.setItem("pacefinder-visited", "1");
+}
+
+function daysUntil(event) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((parseLocalDate(event.date) - today) / 86400000);
+}
+
+function nextEvent() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const upcoming = events.filter(event => event.date && parseLocalDate(event.endDate || event.date) >= today).sort((a,b) => a.date.localeCompare(b.date));
+  const favorite = upcoming.find(event => favorites.has(event.id));
+  return { event: favorite || upcoming[0], isFavorite: Boolean(favorite) };
+}
+
+function countdownCheer(days, isFavorite) {
+  if (!isFavorite) return "Tippe bei einem Lauf auf das Herz, dann zählt der Countdown für dein eigenes Ziel.";
+  if (days <= 0) return "Heute ist dein Tag, Caroline. Genieß jeden Meter!";
+  if (days === 1) return "Morgen geht es los, Caroline. Leg schon mal die Schuhe bereit!";
+  if (days <= 7) return "Locker bleiben, gut schlafen, Vorfreude genießen.";
+  if (days <= 21) return "Bald ist es so weit. Bleib dran, Caroline!";
+  if (days <= 60) return "Jetzt zählt jeder ruhige Kilometer, Caroline.";
+  return "Du hast genug Zeit, um in Ruhe aufzubauen. Ein Lauf nach dem anderen, Caroline.";
+}
+
+function setText(id, value) {
+  const element = byId(id);
+  if (element.textContent !== String(value)) element.textContent = value;
+}
+
+function updateCountdown() {
+  const { event, isFavorite } = nextEvent();
+  if (!event) {
+    setText("countKicker", "Countdown");
+    setText("countName", "Die nächste Saison kommt bestimmt.");
+    setText("countMeta", "Im Kalender stehen gerade keine kommenden Termine.");
+    byId("countDigits").hidden = byId("countLink").hidden = true;
+    setText("countCheer", "");
+    return;
+  }
+  const days = daysUntil(event);
+  const left = Math.max(0, Math.floor((parseLocalDate(event.date) - new Date()) / 1000));
+  const wholeDays = Math.floor(left / 86400);
+  const pad = value => String(value).padStart(2, "0");
+  setText("countKicker", isFavorite ? "Dein nächstes Ziel" : "Nächster Lauf im Kalender");
+  setText("countName", days <= 0 ? `Heute: ${event.name}` : event.name);
+  setText("countMeta", `${dateLabel(event)}${event.status === "provisional" ? " (vorläufig)" : ""} · ${event.city} · ${event.distance}`);
+  byId("countDigits").hidden = days <= 0;
+  setText("countDays", wholeDays);
+  setText("countDaysLabel", wholeDays === 1 ? "Tag" : "Tage");
+  setText("countHours", pad(Math.floor(left % 86400 / 3600)));
+  setText("countMinutes", pad(Math.floor(left % 3600 / 60)));
+  setText("countSeconds", pad(left % 60));
+  setText("countCheer", countdownCheer(days, isFavorite));
+  byId("countLink").href = event.url;
+}
+
+function startCountdown() {
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+
+function startQuotes() {
+  const stack = byId("quoteStack"), pause = byId("quotePause");
+  let index = Math.floor(Date.now() / 86400000) % quotes.length;
+  let timer = null;
+  stack.innerHTML = quotes.map(quote => quote.lang ? `<p lang="${quote.lang}" dir="rtl">${escapeHtml(quote.text)}</p>` : `<p>${escapeHtml(quote)}</p>`).join("");
+  const show = next => {
+    stack.children[index].classList.remove("active");
+    index = next % quotes.length;
+    stack.children[index].classList.add("active");
+  };
+  const setRunning = running => {
+    clearInterval(timer);
+    timer = running ? setInterval(() => { if (!document.hidden) show(index + 1); }, 9000) : null;
+    stack.setAttribute("aria-live", running ? "off" : "polite");
+    pause.textContent = running ? "Wechsel pausieren" : "Wechsel starten";
+  };
+  show(index);
+  setRunning(!reducedMotion);
+  pause.addEventListener("click", () => setRunning(timer === null));
+  byId("quoteNext").addEventListener("click", () => { show(index + 1); if (timer !== null) setRunning(true); });
+}
+
+function countUpStats() {
+  if (reducedMotion) return;
+  document.querySelectorAll(".hero-stats dt").forEach(element => {
+    const target = Number(element.textContent), start = performance.now() + 600;
+    const step = now => {
+      const progress = Math.min(1, Math.max(0, (now - start) / 900));
+      element.textContent = Math.round(target * (1 - (1 - progress) ** 3));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+let toastTimer;
+function cheerFavorite(event) {
+  const days = event.date ? daysUntil(event) : null;
+  const rest = days === null ? "Der Termin steht noch aus." : days > 1 ? `Noch ${days} Tage, Caroline!` : days === 1 ? "Morgen geht es los, Caroline!" : days === 0 ? "Heute ist es so weit, Caroline!" : "";
+  const toast = byId("toast");
+  toast.textContent = `${event.name} ist gemerkt. ${rest}`.trim();
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 4000);
 }
 
 function init() {
@@ -223,6 +406,11 @@ function init() {
   document.querySelector("#duathlonStat").textContent = events.filter(event => event.type === "Duathlon").length;
   renderFeatured();
   render();
+  document.querySelectorAll("[data-reveal]").forEach(revealOnScroll);
+  greetCaroline();
+  startCountdown();
+  startQuotes();
+  countUpStats();
 
   els.search.addEventListener("input", event => { state.query = event.target.value; render(); });
   [[els.region,"region"],[els.type,"type"],[els.month,"month"],[els.status,"status"],[els.sort,"sort"]].forEach(([element,key]) => element.addEventListener("change", event => { state[key] = event.target.value; render(); }));

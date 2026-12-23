@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Lauf-, Marathon-, Halbmarathon- und Duathlon-Termine in Berlin und Brandenburg für 2027 und 2028." />
     <meta name="theme-color" content="#071b26" />
-    <title>PaceFinder für Caroline & Hafssa</title>
+    <title>PaceFinder für Caroline حفصة</title>
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="./app.js"></script>
   </head>
@@ -21,6 +21,7 @@
           <span>PaceFinder</span>
         </a>
         <nav class="header-links" aria-label="Hauptnavigation">
+          <a href="#motivation">Countdown</a>
           <a href="#featured">Highlights</a>
           <a href="#events">Alle Events</a>
           <button class="favorites-nav" id="favoritesNav" type="button" aria-pressed="false">
@@ -34,13 +35,13 @@
       <section class="hero">
         <div class="hero-grid shell">
           <div class="hero-copy">
-            <div class="personal-greeting" aria-label="Persönliche Begrüßung">
-              <p class="greeting-de"><span>Für Caroline</span>Herzlich willkommen, Caroline! Viel Freude beim Entdecken eurer nächsten Laufziele.</p>
-              <p class="greeting-ar" lang="ar" dir="rtl"><span>إلى حفصة</span>أهلاً وسهلاً يا حفصة! نتمنى لكِ متعة كبيرة في اكتشاف سباقاتكما القادمة.</p>
-            </div>
-            <p class="eyebrow">Berlin & Brandenburg · 2027–2028</p>
-            <h1>Dein nächstes Ziel beginnt hier.</h1>
-            <p class="hero-lead">Finde Straßenläufe, Halbmarathons, Marathons, Trails und Duathlons. Klar sortiert, direkt verlinkt und mit transparentem Terminstatus.</p>
+            <h1 class="hello">
+              <span class="hello-line" id="helloTime">Hallo,</span>
+              <span class="hello-line hello-name">Caroline!<svg aria-hidden="true" viewBox="0 0 300 18" preserveAspectRatio="none"><path pathLength="1" d="M4 12C62 4 118 5 164 9s88 4 132-4"/></svg></span>
+            </h1>
+            <p class="greeting-ar" lang="ar" dir="rtl"><strong>أهلاً وسهلاً يا حفصة!</strong> نتمنى لكِ متعة كبيرة في اكتشاف سباقكِ القادم.</p>
+            <p class="hero-claim">Dein nächstes Ziel beginnt hier.</p>
+            <p class="hero-lead"><span id="helloVisit">Schön, dass du da bist.</span> Hier findest du Läufe, Trails und Duathlons in Berlin und Brandenburg für 2027 und 2028. Such dir den aus, auf den du dich am meisten freust.</p>
             <div class="hero-actions">
               <a class="button primary" href="#events">Events entdecken</a>
               <button class="button secondary" id="showConfirmed" type="button">Nur bestätigte Termine</button>
@@ -57,11 +58,13 @@
               <div class="route-topline"><span>SAISONROUTE</span><strong>2027</strong></div>
               <svg class="route-map" viewBox="0 0 420 340">
                 <path class="route-shadow" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/>
-                <path class="route-line" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/>
+                <mask id="routeReveal" maskUnits="userSpaceOnUse" x="0" y="0" width="420" height="340"><path class="route-reveal" pathLength="1" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/></mask>
+                <path class="route-line" mask="url(#routeReveal)" d="M36 279C98 254 109 217 157 204c50-13 57-58 104-76 39-15 80 7 125-67"/>
                 <circle class="route-dot dot-one" cx="36" cy="279" r="7"/>
                 <circle class="route-dot dot-two" cx="157" cy="204" r="7"/>
                 <circle class="route-dot dot-three" cx="261" cy="128" r="7"/>
                 <circle class="route-dot dot-four" cx="386" cy="61" r="9"/>
+                <g class="route-runner"><circle r="22"/><path transform="translate(-17 -17) scale(.8)" d="M7 29.5c5.8-1 8.7-5.1 11.6-10.7 2.8-5.3 6.2-8.2 11.2-7.9 2.1.1 4 .8 5.2 1.5-4.1.5-6.4 3.2-8.5 7.5-3.5 7-7.7 11.8-15.5 11.8-1.6 0-3-.2-4-.5v-1.7Z"/><circle class="runner-head" cx="6.8" cy="-10.2" r="2.8"/></g>
               </svg>
               <div class="route-label label-one">JAN</div>
               <div class="route-label label-two">APR</div>
@@ -73,8 +76,33 @@
         </div>
       </section>
 
+      <section class="cheer shell" id="motivation" aria-label="Countdown und Motivation für Caroline حفصة">
+        <article class="countdown" data-reveal>
+          <p class="eyebrow" id="countKicker">Nächster Lauf im Kalender</p>
+          <h2 id="countName"></h2>
+          <p class="count-meta" id="countMeta"></p>
+          <div class="count-digits" id="countDigits" role="timer">
+            <div class="count-days"><strong id="countDays">0</strong><span id="countDaysLabel">Tage</span></div>
+            <div><strong id="countHours">00</strong><span>Std.</span></div>
+            <div><strong id="countMinutes">00</strong><span>Min.</span></div>
+            <div><strong id="countSeconds">00</strong><span>Sek.</span></div>
+          </div>
+          <p class="count-cheer" id="countCheer"></p>
+          <a class="event-link" id="countLink" target="_blank" rel="noopener noreferrer">Eventseite öffnen</a>
+        </article>
+
+        <article class="quote-card" data-reveal style="--delay:.1s">
+          <p class="eyebrow">Für dich, Caroline <span class="name-ar" lang="ar" dir="rtl">حفصة</span></p>
+          <div class="quote-stack" id="quoteStack"></div>
+          <div class="quote-actions">
+            <button class="button quote-next" id="quoteNext" type="button">Nächsten Spruch zeigen</button>
+            <button class="button quote-pause" id="quotePause" type="button">Wechsel pausieren</button>
+          </div>
+        </article>
+      </section>
+
       <section class="featured shell" id="featured" aria-labelledby="featuredTitle">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <div><p class="eyebrow">Große Ziele</p><h2 id="featuredTitle">Highlights der Saison</h2></div>
           <p>Die wichtigsten langen Distanzen auf einen Blick.</p>
         </div>
@@ -83,7 +111,7 @@
 
       <section class="event-section" id="events" aria-labelledby="eventsTitle">
         <div class="shell">
-          <div class="section-heading event-heading">
+          <div class="section-heading event-heading" data-reveal>
             <div><p class="eyebrow">Kalender</p><h2 id="eventsTitle">Alle Veranstaltungen</h2></div>
             <p id="resultSummary" aria-live="polite"></p>
           </div>
@@ -149,9 +177,9 @@
 
       <section class="info-strip">
         <div class="shell info-grid">
-          <div><span class="info-number">01</span><h3>Status prüfen</h3><p>Vorläufige Termine vor Buchung immer auf der Veranstalterseite bestätigen.</p></div>
-          <div><span class="info-number">02</span><h3>Favoriten sammeln</h3><p>Deine Auswahl bleibt auf diesem Gerät gespeichert.</p></div>
-          <div><span class="info-number">03</span><h3>Direkt anmelden</h3><p>Jede Karte führt zur Event- oder Veranstalterseite.</p></div>
+          <div data-reveal style="--delay:.0s"><span class="info-number">01</span><h3>Status prüfen</h3><p>Vorläufige Termine vor Buchung immer auf der Veranstalterseite bestätigen.</p></div>
+          <div data-reveal style="--delay:.1s"><span class="info-number">02</span><h3>Favoriten sammeln</h3><p>Deine Auswahl bleibt auf diesem Gerät gespeichert.</p></div>
+          <div data-reveal style="--delay:.2s"><span class="info-number">03</span><h3>Direkt anmelden</h3><p>Jede Karte führt zur Event- oder Veranstalterseite.</p></div>
         </div>
       </section>
     </main>
@@ -162,5 +190,7 @@
         <p class="footer-note">Stand: 23. Dezember 2026. Angaben ohne Gewähr. Maßgeblich sind die Informationen der Veranstalter.</p>
       </div>
     </footer>
+
+    <div class="toast" id="toast" role="status"></div>
   </body>
 </html>
